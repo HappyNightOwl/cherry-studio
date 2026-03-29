@@ -232,7 +232,16 @@ const shortcutKeyMap = {
   toggle_show_topics: 'settings.shortcuts.toggle_show_topics',
   zoom_in: 'settings.shortcuts.zoom_in',
   zoom_out: 'settings.shortcuts.zoom_out',
-  zoom_reset: 'settings.shortcuts.zoom_reset'
+  zoom_reset: 'settings.shortcuts.zoom_reset',
+  switch_to_tab_1: 'settings.shortcuts.switch_to_tab_1',
+  switch_to_tab_2: 'settings.shortcuts.switch_to_tab_2',
+  switch_to_tab_3: 'settings.shortcuts.switch_to_tab_3',
+  switch_to_tab_4: 'settings.shortcuts.switch_to_tab_4',
+  switch_to_tab_5: 'settings.shortcuts.switch_to_tab_5',
+  switch_to_tab_6: 'settings.shortcuts.switch_to_tab_6',
+  switch_to_tab_7: 'settings.shortcuts.switch_to_tab_7',
+  switch_to_tab_8: 'settings.shortcuts.switch_to_tab_8',
+  switch_to_tab_last: 'settings.shortcuts.switch_to_tab_last'
 } as const
 
 export const getShortcutLabel = (key: string): string => {
