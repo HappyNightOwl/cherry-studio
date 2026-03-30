@@ -1,3 +1,4 @@
+import { useMinappPopup } from '@renderer/hooks/useMinappPopup'
 import TabsService from '@renderer/services/TabsService'
 import { useAppSelector } from '@renderer/store'
 import { useCallback } from 'react'
@@ -6,6 +7,7 @@ import { useShortcut } from './useShortcuts'
 
 export const useTabShortcuts = () => {
   const tabs = useAppSelector((state) => state.tabs.tabs)
+  const { hideMinappPopup } = useMinappPopup()
 
   // Helper to switch to tab by index
   const switchToTab = useCallback(
@@ -31,4 +33,9 @@ export const useTabShortcuts = () => {
 
   // Switch to last tab
   useShortcut('switch_to_tab_last', () => switchToTab(tabs.length - 1))
+
+  useShortcut('new_tab', () => {
+    hideMinappPopup()
+    window.navigate('/launchpad')
+  })
 }

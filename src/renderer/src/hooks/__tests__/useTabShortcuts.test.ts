@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useTabShortcuts } from '../useTabShortcuts'
 
@@ -19,6 +19,13 @@ vi.mock('@renderer/services/TabsService', () => ({
   }
 }))
 
+const mockHideMinappPopup = vi.fn()
+vi.mock('@renderer/hooks/useMinappPopup', () => ({
+  useMinappPopup: () => ({
+    hideMinappPopup: mockHideMinappPopup
+  })
+}))
+
 let mockTabs: Array<{ id: string; path: string }> = []
 vi.mock('@renderer/store', () => ({
   useAppSelector: vi.fn((selector: (state: { tabs: { tabs: typeof mockTabs } }) => unknown) =>
@@ -34,6 +41,8 @@ function createTabs(count: number): Array<{ id: string; path: string }> {
 }
 
 describe('useTabShortcuts', () => {
+  const originalNavigate = window.navigate
+
   beforeEach(() => {
     vi.clearAllMocks()
     // Clear captured callbacks
@@ -41,10 +50,16 @@ describe('useTabShortcuts', () => {
       delete shortcutCallbacks[key]
     }
     mockTabs = []
+    mockHideMinappPopup.mockReset()
+    window.navigate = vi.fn() as typeof window.navigate
+  })
+
+  afterEach(() => {
+    window.navigate = originalNavigate
   })
 
   describe('shortcut registration', () => {
-    it('should register all 9 shortcuts', () => {
+    it('should register all 10 shortcuts', () => {
       mockTabs = createTabs(3)
       renderHook(() => useTabShortcuts())
 
@@ -57,7 +72,8 @@ describe('useTabShortcuts', () => {
         'switch_to_tab_6',
         'switch_to_tab_7',
         'switch_to_tab_8',
-        'switch_to_tab_last'
+        'switch_to_tab_last',
+        'new_tab'
       ]
 
       for (const key of expectedKeys) {
@@ -163,6 +179,17 @@ describe('useTabShortcuts', () => {
 
       shortcutCallbacks['switch_to_tab_4']()
       expect(mockSetActiveTab).toHaveBeenCalledWith('tab-1')
+    })
+  })
+
+  describe('new tab shortcut', () => {
+    it('should navigate to launchpad when new tab shortcut is triggered', () => {
+      mockTabs = createTabs(2)
+      renderHook(() => useTabShortcuts())
+
+      shortcutCallbacks['new_tab']()
+      expect(mockHideMinappPopup).toHaveBeenCalledTimes(1)
+      expect(window.navigate).toHaveBeenCalledWith('/launchpad')
     })
   })
 })

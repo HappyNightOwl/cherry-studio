@@ -78,6 +78,13 @@ const initialState: ShortcutsState = {
       system: false
     },
     {
+      key: 'new_tab',
+      shortcut: ['CommandOrControl', 'T'],
+      editable: true,
+      enabled: true,
+      system: false
+    },
+    {
       key: 'toggle_show_assistants',
       shortcut: ['CommandOrControl', '['],
       editable: true,

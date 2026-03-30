@@ -3406,6 +3406,7 @@ const migrateConfig = {
           sessionToolOrder.visible.unshift(permissionModeKey)
         }
       }
+      addShortcuts(state, ['new_tab'], 'new_topic')
       logger.info('migrate 206 success')
       return state
     } catch (error) {
