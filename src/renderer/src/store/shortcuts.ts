@@ -100,6 +100,20 @@ const initialState: ShortcutsState = {
       system: false
     },
     {
+      key: 'switch_to_prev_assistant',
+      shortcut: ['CommandOrControl', 'Alt', 'BracketLeft'],
+      editable: true,
+      enabled: true,
+      system: false
+    },
+    {
+      key: 'switch_to_next_assistant',
+      shortcut: ['CommandOrControl', 'Alt', 'BracketRight'],
+      editable: true,
+      enabled: true,
+      system: false
+    },
+    {
       key: 'copy_last_message',
       shortcut: ['CommandOrControl', 'Shift', 'C'],
       editable: true,

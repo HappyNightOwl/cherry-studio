@@ -242,7 +242,9 @@ const shortcutKeyMap = {
   switch_to_tab_6: 'settings.shortcuts.switch_to_tab_6',
   switch_to_tab_7: 'settings.shortcuts.switch_to_tab_7',
   switch_to_tab_8: 'settings.shortcuts.switch_to_tab_8',
-  switch_to_tab_last: 'settings.shortcuts.switch_to_tab_last'
+  switch_to_tab_last: 'settings.shortcuts.switch_to_tab_last',
+  switch_to_prev_assistant: 'settings.shortcuts.switch_to_prev_assistant',
+  switch_to_next_assistant: 'settings.shortcuts.switch_to_next_assistant'
 } as const
 
 export const getShortcutLabel = (key: string): string => {

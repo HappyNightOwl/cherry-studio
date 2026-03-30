@@ -5576,6 +5576,8 @@
       "selection_assistant_toggle": "Toggle Selection Assistant",
       "show_app": "Show/Hide App",
       "show_settings": "Open Settings",
+      "switch_to_next_assistant": "Switch to Next Assistant",
+      "switch_to_prev_assistant": "Switch to Previous Assistant",
       "switch_to_tab_1": "Switch to Tab 1",
       "switch_to_tab_2": "Switch to Tab 2",
       "switch_to_tab_3": "Switch to Tab 3",

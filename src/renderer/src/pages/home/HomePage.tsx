@@ -88,6 +88,31 @@ const HomePage: FC = () => {
     [_setActiveTopic, activeAssistant?.id]
   )
 
+  const switchAssistantByOffset = useCallback(
+    (offset: number) => {
+      if (!activeAssistant || assistants.length <= 1) return
+
+      const currentIndex = assistants.findIndex((assistant) => assistant.id === activeAssistant.id)
+      const fallbackIndex = 0
+      const safeCurrentIndex = currentIndex >= 0 ? currentIndex : fallbackIndex
+      const nextIndex = (safeCurrentIndex + offset + assistants.length) % assistants.length
+      const targetAssistant = assistants[nextIndex]
+
+      if (targetAssistant) {
+        setActiveAssistant(targetAssistant)
+      }
+    },
+    [activeAssistant, assistants, setActiveAssistant]
+  )
+
+  useShortcut('switch_to_prev_assistant', () => {
+    switchAssistantByOffset(-1)
+  })
+
+  useShortcut('switch_to_next_assistant', () => {
+    switchAssistantByOffset(1)
+  })
+
   const setActiveTopic = useCallback(
     (newTopic: Topic) => {
       startTransition(() => {

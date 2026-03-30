@@ -3437,6 +3437,44 @@ const migrateConfig = {
       logger.error('migrate 207 error', error as Error)
       return state
     }
+  },
+  '208': (state: RootState) => {
+    try {
+      addShortcuts(state, ['switch_to_prev_assistant', 'switch_to_next_assistant'], 'switch_to_tab_last')
+      logger.info('migrate 208 success')
+      return state
+    } catch (error) {
+      logger.error('migrate 208 error', error as Error)
+      return state
+    }
+  },
+  '209': (state: RootState) => {
+    try {
+      if (state.shortcuts) {
+        state.shortcuts.shortcuts = state.shortcuts.shortcuts.map((shortcut) => {
+          if (shortcut.key === 'switch_to_prev_assistant') {
+            return {
+              ...shortcut,
+              shortcut: ['CommandOrControl', 'Alt', 'BracketLeft']
+            }
+          }
+
+          if (shortcut.key === 'switch_to_next_assistant') {
+            return {
+              ...shortcut,
+              shortcut: ['CommandOrControl', 'Alt', 'BracketRight']
+            }
+          }
+
+          return shortcut
+        })
+      }
+      logger.info('migrate 209 success')
+      return state
+    } catch (error) {
+      logger.error('migrate 209 error', error as Error)
+      return state
+    }
   }
 }
 
