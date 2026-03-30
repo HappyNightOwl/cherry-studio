@@ -131,7 +131,11 @@ if (!isDev) {
 }
 
 // Check for single instance lock
-if (!app.requestSingleInstanceLock()) {
+// NOTE:
+// - For packaged app, keep single-instance behavior.
+// - For dev mode, do not hold single-instance lock, otherwise a running
+//   dev instance may cause packaged app startup to exit immediately.
+if (!isDev && !app.requestSingleInstanceLock()) {
   app.quit()
   process.exit(0)
 } else {

@@ -3413,6 +3413,30 @@ const migrateConfig = {
       logger.error('migrate 206 error', error as Error)
       return state
     }
+  },
+  '207': (state: RootState) => {
+    try {
+      addShortcuts(
+        state,
+        [
+          'switch_to_tab_1',
+          'switch_to_tab_2',
+          'switch_to_tab_3',
+          'switch_to_tab_4',
+          'switch_to_tab_5',
+          'switch_to_tab_6',
+          'switch_to_tab_7',
+          'switch_to_tab_8',
+          'switch_to_tab_last'
+        ],
+        'new_tab'
+      )
+      logger.info('migrate 207 success')
+      return state
+    } catch (error) {
+      logger.error('migrate 207 error', error as Error)
+      return state
+    }
   }
 }
 
