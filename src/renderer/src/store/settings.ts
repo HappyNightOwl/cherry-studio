@@ -157,6 +157,7 @@ export interface SettingsState {
   narrowMode: boolean
   // QuickAssistant
   enableQuickAssistant: boolean
+  enableQuickAssistantHistory: boolean
   clickTrayToShowQuickAssistant: boolean
   multiModelMessageStyle: MultiModelMessageStyle
   readClipboardAtStartup: boolean
@@ -347,6 +348,7 @@ export const initialState: SettingsState = {
   },
   narrowMode: false,
   enableQuickAssistant: false,
+  enableQuickAssistantHistory: true,
   clickTrayToShowQuickAssistant: false,
   readClipboardAtStartup: true,
   multiModelMessageStyle: 'horizontal',
@@ -709,6 +711,9 @@ const settingsSlice = createSlice({
     setEnableQuickAssistant: (state, action: PayloadAction<boolean>) => {
       state.enableQuickAssistant = action.payload
     },
+    setEnableQuickAssistantHistory: (state, action: PayloadAction<boolean>) => {
+      state.enableQuickAssistantHistory = action.payload
+    },
     setReadClipboardAtStartup: (state, action: PayloadAction<boolean>) => {
       state.readClipboardAtStartup = action.payload
     },
@@ -975,6 +980,7 @@ export const {
   setNarrowMode,
   setClickTrayToShowQuickAssistant,
   setEnableQuickAssistant,
+  setEnableQuickAssistantHistory,
   setReadClipboardAtStartup,
   setMultiModelMessageStyle,
   setNotionDatabaseID,

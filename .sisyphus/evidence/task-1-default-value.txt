@@ -1,0 +1,12 @@
+Task 1: Add enableQuickAssistantHistory setting
+
+Setting added to SettingsState interface:
+- enableQuickAssistantHistory: boolean
+
+Default value in initialState: true
+
+Reducer: setEnableQuickAssistantHistory
+
+All added to: src/renderer/src/store/settings.ts
+
+Verification: pnpm typecheck passed, pnpm i18n:check passed

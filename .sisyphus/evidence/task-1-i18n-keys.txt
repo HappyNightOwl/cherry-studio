@@ -1,0 +1,14 @@
+Task 1: i18n keys
+
+i18n keys added for enableQuickAssistantHistory:
+
+en-us.json:
+  "quickAssistant.enable_quick_assistant_history": "Save chat history"
+
+zh-cn.json:
+  "quickAssistant.enable_quick_assistant_history": "保存聊天记录"
+
+zh-tw.json:
+  "quickAssistant.enable_quick_assistant_history": "儲存聊天記錄"
+
+Verification: pnpm i18n:check passed

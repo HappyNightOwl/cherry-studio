@@ -9,6 +9,7 @@ import { setQuickAssistantId } from '@renderer/store/llm'
 import {
   setClickTrayToShowQuickAssistant,
   setEnableQuickAssistant,
+  setEnableQuickAssistantHistory,
   setReadClipboardAtStartup
 } from '@renderer/store/settings'
 import { matchKeywordsInString } from '@renderer/utils'
@@ -24,7 +25,13 @@ import { SettingContainer, SettingDivider, SettingGroup, SettingRow, SettingRowT
 const QuickAssistantSettings: FC = () => {
   const { t } = useTranslation()
   const { theme } = useTheme()
-  const { enableQuickAssistant, clickTrayToShowQuickAssistant, setTray, readClipboardAtStartup } = useSettings()
+  const {
+    enableQuickAssistant,
+    clickTrayToShowQuickAssistant,
+    setTray,
+    readClipboardAtStartup,
+    enableQuickAssistantHistory
+  } = useSettings()
   const dispatch = useAppDispatch()
   const { assistants } = useAssistants()
   const { quickAssistantId } = useAppSelector((state) => state.llm)
@@ -68,6 +75,11 @@ const QuickAssistantSettings: FC = () => {
     void window.api.miniWindow.close()
   }
 
+  const handleEnableQuickAssistantHistory = async (checked: boolean) => {
+    dispatch(setEnableQuickAssistantHistory(checked))
+    await window.api.config.set('enableQuickAssistantHistory', checked)
+  }
+
   return (
     <SettingContainer theme={theme}>
       <SettingGroup theme={theme}>
@@ -97,6 +109,15 @@ const QuickAssistantSettings: FC = () => {
             <SettingRow>
               <SettingRowTitle>{t('settings.quickAssistant.read_clipboard_at_startup')}</SettingRowTitle>
               <Switch checked={readClipboardAtStartup} onChange={handleClickReadClipboardAtStartup} />
+            </SettingRow>
+          </>
+        )}
+        {enableQuickAssistant && (
+          <>
+            <SettingDivider />
+            <SettingRow>
+              <SettingRowTitle>{t('settings.quickAssistant.enable_quick_assistant_history')}</SettingRowTitle>
+              <Switch checked={enableQuickAssistantHistory} onChange={handleEnableQuickAssistantHistory} />
             </SettingRow>
           </>
         )}

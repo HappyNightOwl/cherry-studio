@@ -5514,6 +5514,7 @@
     "quickAssistant": {
       "click_tray_to_show": "Click the tray icon to start",
       "enable_quick_assistant": "Enable Quick Assistant",
+      "enable_quick_assistant_history": "Save chat history",
       "read_clipboard_at_startup": "Read clipboard at startup",
       "title": "Quick Assistant",
       "use_shortcut_to_show": "Right-click the tray icon or use shortcuts to start"
