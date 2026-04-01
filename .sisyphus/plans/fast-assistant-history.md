@@ -192,7 +192,7 @@ Commit 6: Cleanup Behavior
   - Files: `src/renderer/src/store/settings.ts`, `src/renderer/src/i18n/locales/en-US.json`, `src/renderer/src/i18n/locales/zh-CN.json`
   - Pre-commit: `pnpm i18n:check && pnpm typecheck`
 
-- [ ] 2. Add toggle UI in Settings page for Quick Assistant section
+- [x] 2. Add toggle UI in Settings page for Quick Assistant section
 
   **What to do**:
   - Add Switch toggle in Settings → Quick Assistant section

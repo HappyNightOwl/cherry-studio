@@ -89,6 +89,43 @@ export function getDefaultAssistant(): Assistant {
 }
 
 /**
+ * Gets or creates the Quick Chats assistant.
+ * This is a system assistant for storing mini window (fast assistant) chat history.
+ * Lazy creates the assistant on first call and returns existing if already created.
+ *
+ * @returns Quick Chats assistant instance
+ */
+export function getQuickChatsAssistant(): Assistant {
+  const QUICK_CHATS_ID = 'quick-chats'
+
+  // Check if already exists in store
+  const existingAssistant = store.getState().assistants.assistants.find((a) => a.id === QUICK_CHATS_ID)
+  if (existingAssistant) {
+    return existingAssistant
+  }
+
+  // Create new Quick Chats assistant
+  const model = getDefaultModel()
+  const assistant: Assistant = {
+    id: QUICK_CHATS_ID,
+    name: i18n.t('settings.quickAssistant.quick_chats_name') || 'Quick Chats',
+    emoji: '⚡',
+    prompt: '',
+    topics: [],
+    messages: [],
+    type: 'system',
+    model,
+    regularPhrases: [],
+    settings: DEFAULT_ASSISTANT_SETTINGS
+  }
+
+  // Add to store (lazy creation)
+  store.dispatch(addAssistant(assistant))
+
+  return assistant
+}
+
+/**
  * Creates a default translate assistant.
  *
  * @param targetLanguage - Target language for translation
