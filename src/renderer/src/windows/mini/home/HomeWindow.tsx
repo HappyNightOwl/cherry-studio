@@ -5,8 +5,9 @@ import { useAssistant } from '@renderer/hooks/useAssistant'
 import { useSettings } from '@renderer/hooks/useSettings'
 import i18n from '@renderer/i18n'
 import { fetchChatCompletion } from '@renderer/services/ApiService'
-import { getDefaultTopic } from '@renderer/services/AssistantService'
+import { getDefaultTopic, getQuickChatsAssistant } from '@renderer/services/AssistantService'
 import { ConversationService } from '@renderer/services/ConversationService'
+import { dbService } from '@renderer/services/db'
 import { getAssistantMessage, getUserMessage } from '@renderer/services/MessagesService'
 import store, { useAppSelector } from '@renderer/store'
 import { updateOneBlock, upsertManyBlocks, upsertOneBlock } from '@renderer/store/messageBlock'
@@ -43,7 +44,7 @@ import InputBar from './components/InputBar'
 const logger = loggerService.withContext('HomeWindow')
 
 const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
-  const { language, readClipboardAtStartup, windowStyle } = useSettings()
+  const { language, readClipboardAtStartup, windowStyle, enableQuickAssistantHistory } = useSettings()
   const { theme } = useTheme()
   const { t } = useTranslation()
 
@@ -69,6 +70,7 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
 
   const currentTopic = useRef<Topic>(getDefaultTopic(currentAssistant.id))
   const currentAskId = useRef('')
+  const persistentTopicCreated = useRef(false)
 
   const inputBarRef = useRef<HTMLDivElement>(null)
   const featureMenusRef = useRef<FeatureMenusRef>(null)
@@ -224,6 +226,17 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
       }
 
       try {
+        // Create persistent topic on first message if history saving is enabled
+        if (enableQuickAssistantHistory && isFirstMessage && !persistentTopicCreated.current) {
+          const quickChatsAssistant = getQuickChatsAssistant()
+          const newTopic = getDefaultTopic(quickChatsAssistant.id)
+          // Set topic name from first message content
+          const topicName = userContent.slice(0, 30) || i18n.t('settings.quickAssistant.quick_chats_name')
+          newTopic.name = topicName
+          currentTopic.current = newTopic
+          persistentTopicCreated.current = true
+        }
+
         const topicId = currentTopic.current.id
 
         const { message: userMessage, blocks } = getUserMessage({
@@ -437,6 +450,12 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
                     updates: { status: AssistantMessageStatus.SUCCESS }
                   })
                 )
+                // Persist messages to IndexedDB if history saving is enabled
+                if (enableQuickAssistantHistory && persistentTopicCreated.current) {
+                  dbService.appendMessage(topicId, assistantMessage, []).catch((err) => {
+                    logger.warn('Failed to persist message:', err)
+                  })
+                }
                 break
             }
           }
@@ -451,7 +470,7 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
         currentAskId.current = ''
       }
     },
-    [userContent, currentAssistant]
+    [userContent, currentAssistant, enableQuickAssistantHistory, isFirstMessage]
   )
 
   const handlePause = useCallback(() => {
@@ -470,13 +489,14 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
       if (route === 'home') {
         void handleCloseWindow()
       } else {
-        // Clear the topic messages to reduce memory usage
-        if (currentTopic.current) {
+        // Only clear messages if history saving is disabled
+        if (!enableQuickAssistantHistory && currentTopic.current) {
           store.dispatch(newMessagesActions.clearTopicMessages(currentTopic.current.id))
         }
 
         // Reset the topic
         currentTopic.current = getDefaultTopic(currentAssistant.id)
+        persistentTopicCreated.current = false
 
         // Reset selection only after using a feature and returning to home.
         featureMenusRef.current?.resetSelectedIndex()
@@ -485,7 +505,7 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
         setUserInputText('')
       }
     }
-  }, [isLoading, route, handleCloseWindow, currentAssistant.id, handlePause])
+  }, [isLoading, route, handleCloseWindow, currentAssistant.id, handlePause, enableQuickAssistantHistory])
 
   const handleCopy = useCallback(() => {
     if (!currentTopic.current) return

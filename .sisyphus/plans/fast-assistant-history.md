@@ -245,7 +245,7 @@ Commit 6: Cleanup Behavior
   - Files: `src/renderer/src/pages/settings/QuickAssistantSettings.tsx`
   - Pre-commit: `pnpm typecheck`
 
-- [ ] 3. Create default "Quick Chats" assistant factory function
+- [x] 3. Create default "Quick Chats" assistant factory function
 
   **What to do**:
   - Add `getQuickChatsAssistant()` function in `AssistantService.ts`
