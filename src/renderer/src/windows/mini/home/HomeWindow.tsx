@@ -18,6 +18,7 @@ import type { Topic } from '@renderer/types'
 import { ThemeMode } from '@renderer/types'
 import type { Chunk } from '@renderer/types/chunk'
 import { ChunkType } from '@renderer/types/chunk'
+import type { MessageBlock } from '@renderer/types/newMessage'
 import { AssistantMessageStatus, MessageBlockStatus } from '@renderer/types/newMessage'
 import { abortCompletion } from '@renderer/utils/abortController'
 import { isAbortError } from '@renderer/utils/error'
@@ -227,17 +228,12 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
       }
 
       try {
-        // Create persistent topic on first message if history saving is enabled
         if (enableQuickAssistantHistory && isFirstMessage && !persistentTopicCreated.current) {
-          const quickChatsAssistant = getQuickChatsAssistant()
-          const newTopic = getDefaultTopic(quickChatsAssistant.id)
-          // Set topic name from first message content
+          const historyAssistant = quickAssistantId ? currentAssistant : getQuickChatsAssistant()
+          const newTopic = getDefaultTopic(historyAssistant.id)
           const topicName = userContent.slice(0, 30) || i18n.t('settings.quickAssistant.quick_chats_name')
           newTopic.name = topicName
-          
-          // Add topic to assistant in Redux store
-          store.dispatch(addTopic({ assistantId: quickChatsAssistant.id, topic: newTopic }))
-          
+          store.dispatch(addTopic({ assistantId: historyAssistant.id, topic: newTopic }))
           currentTopic.current = newTopic
           persistentTopicCreated.current = true
         }
@@ -252,8 +248,6 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
 
         store.dispatch(newMessagesActions.addMessage({ topicId, message: userMessage }))
         store.dispatch(upsertManyBlocks(blocks))
-
-        // Persist user message if history saving is enabled
         if (enableQuickAssistantHistory && persistentTopicCreated.current) {
           dbService.appendMessage(topicId, userMessage, blocks).catch((err) => {
             logger.warn('Failed to persist user message:', err)
@@ -462,9 +456,11 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
                     updates: { status: AssistantMessageStatus.SUCCESS }
                   })
                 )
-                // Persist messages to IndexedDB if history saving is enabled
                 if (enableQuickAssistantHistory && persistentTopicCreated.current) {
-                  dbService.appendMessage(topicId, assistantMessage, []).catch((err) => {
+                  const assistantBlocks = Object.values(store.getState().messageBlocks.entities).filter(
+                    (block): block is MessageBlock => block?.messageId === assistantMessage.id
+                  )
+                  dbService.appendMessage(topicId, assistantMessage, assistantBlocks).catch((err) => {
                     logger.warn('Failed to persist message:', err)
                   })
                 }
@@ -482,7 +478,7 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
         currentAskId.current = ''
       }
     },
-    [userContent, currentAssistant, enableQuickAssistantHistory, isFirstMessage]
+    [userContent, currentAssistant, enableQuickAssistantHistory, isFirstMessage, quickAssistantId]
   )
 
   const handlePause = useCallback(() => {

@@ -97,14 +97,11 @@ export function getDefaultAssistant(): Assistant {
  */
 export function getQuickChatsAssistant(): Assistant {
   const QUICK_CHATS_ID = 'quick-chats'
-
-  // Check if already exists in store
   const existingAssistant = store.getState().assistants.assistants.find((a) => a.id === QUICK_CHATS_ID)
   if (existingAssistant) {
     return existingAssistant
   }
 
-  // Create new Quick Chats assistant
   const model = getDefaultModel()
   const assistant: Assistant = {
     id: QUICK_CHATS_ID,
@@ -113,13 +110,12 @@ export function getQuickChatsAssistant(): Assistant {
     prompt: '',
     topics: [],
     messages: [],
-    type: 'system',
+    type: 'assistant',
     model,
     regularPhrases: [],
     settings: DEFAULT_ASSISTANT_SETTINGS
   }
 
-  // Add to store (lazy creation)
   store.dispatch(addAssistant(assistant))
 
   return assistant
