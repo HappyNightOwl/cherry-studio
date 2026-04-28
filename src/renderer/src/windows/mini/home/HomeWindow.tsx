@@ -10,6 +10,7 @@ import { ConversationService } from '@renderer/services/ConversationService'
 import { dbService } from '@renderer/services/db'
 import { getAssistantMessage, getUserMessage } from '@renderer/services/MessagesService'
 import store, { useAppSelector } from '@renderer/store'
+import { addTopic } from '@renderer/store/assistants'
 import { updateOneBlock, upsertManyBlocks, upsertOneBlock } from '@renderer/store/messageBlock'
 import { newMessagesActions, selectMessagesForTopic } from '@renderer/store/newMessage'
 import { cancelThrottledBlockUpdate, throttledBlockUpdate } from '@renderer/store/thunk/messageThunk'
@@ -233,6 +234,10 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
           // Set topic name from first message content
           const topicName = userContent.slice(0, 30) || i18n.t('settings.quickAssistant.quick_chats_name')
           newTopic.name = topicName
+          
+          // Add topic to assistant in Redux store
+          store.dispatch(addTopic({ assistantId: quickChatsAssistant.id, topic: newTopic }))
+          
           currentTopic.current = newTopic
           persistentTopicCreated.current = true
         }
@@ -247,6 +252,13 @@ const HomeWindow: FC<{ draggable?: boolean }> = ({ draggable = true }) => {
 
         store.dispatch(newMessagesActions.addMessage({ topicId, message: userMessage }))
         store.dispatch(upsertManyBlocks(blocks))
+
+        // Persist user message if history saving is enabled
+        if (enableQuickAssistantHistory && persistentTopicCreated.current) {
+          dbService.appendMessage(topicId, userMessage, blocks).catch((err) => {
+            logger.warn('Failed to persist user message:', err)
+          })
+        }
 
         const assistantMessage = getAssistantMessage({
           assistant: currentAssistant,
